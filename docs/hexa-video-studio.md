@@ -36,3 +36,53 @@ en vivo ni una conexión al Panteón.
   la interfaz de cada red superpuesta.
 - Sin sesión, como usuario no administrador o si falla la verificación del rol,
   la ruta no debe mostrar controles de grabación.
+
+## Guiones de IA desde tu laptop
+
+**Generar guion** funciona en Tema libre, Previa y Pospartido. Entradas: tema,
+modelo, duración y contexto opcional. Salidas: título, cuatro bloques de
+teleprompter, texto de portada, caption, etiquetas y datos que requieren revisión.
+Con una ficha de archivo, la previa solo incluye el contexto de previa. No hay
+búsqueda de fuentes, publicación automática ni reemplazo silencioso del modelo.
+
+El selector respeta lo que el puente detecta en las sesiones locales de
+ChatGPT/Codex, Claude Code o Google Antigravity. Claude Opus y Sonnet se fijan
+a 5.5, y Google usa el modelo exacto seleccionado. La disponibilidad de Neon
+depende del plan. No se pasa ninguna clave de API al proveedor y se desactiva el
+excedente de Google en esta ejecución. Los propios proveedores aplican sus
+límites y configuración de cuenta.
+
+### Activación privada
+
+1. Confirmar que se quiere habilitar la generación para la cuenta editorial.
+   En el backend, configurar `HEXA_STUDIO_OWNER_ID` con el ID del usuario
+   administrador autorizado y `HEXA_STUDIO_BRIDGE_KEY` con 32 bytes aleatorios
+   codificados como 64 hexadecimales. Es una credencial propia del puente, no una
+   clave de IA. Guardarla solo como secreto del backend y en la laptop; no en
+   GitHub, el cliente, el navegador ni mensajes.
+2. En la laptop, en la copia del repositorio, ejecutar
+   `node scripts/ops/hexa-studio-bridge.mjs --check`. No envía ningún prompt.
+   Si Antigravity no tiene sesión, conectar ahí la cuenta de Google y verificar
+   los modelos del plan con su comando `agy models`.
+3. Por un mecanismo local seguro pasar la misma clave como
+   `HEXA_STUDIO_BRIDGE_KEY` y la URL base HTTPS del **backend** como
+   `HEXA_STUDIO_ENDPOINT`. Ejecutar `node scripts/ops/hexa-studio-bridge.mjs`.
+   El puente no abre un puerto, no necesita Tailscale y consulta la cola hacia
+   afuera por HTTPS. No requiere Node modules extra. El selector se habilita
+   después de detectar las sesiones; dejar la consola abierta durante la prueba.
+4. Desde la cuenta autorizada: probar un Tema libre, cambiar de modelo, y
+   comprobar que el guion se carga en la primera toma y el caption se copia.
+   Si la laptop está apagada o pierde la sesión, la edición manual sigue
+   funcionando y el generador no deriva la tarea a una API de pago.
+
+`HEXA_STUDIO_MODELS` permite restringir los modelos que se anuncian en esa
+laptop (lista de IDs: `chatgpt,claude-opus,claude-sonnet,gemini-neon,gemini-carbon,gemini-hydrogen`).
+Si Windows no encuentra una CLI, `HEXA_STUDIO_CODEX_BIN`, `HEXA_STUDIO_CLAUDE_BIN`
+y `HEXA_STUDIO_GOOGLE_BIN` aceptan la ruta absoluta al ejecutable oficial.
+La cola acepta un guion en curso por cuenta editorial y hasta 20 solicitudes por
+hora, borra el tema original cuando el trabajo termina y deja consultar el
+resultado hasta 24 horas. Las solicitudes vencidas no se reenvían automáticamente.
+Los borradores de IA no reemplazan una toma ya grabada. Las imágenes, cámara y
+audio siguen locales y no se envían con el tema.
+
+Para producción también se acepta `HEXA_STUDIO_OWNER_EMAIL` en lugar de `HEXA_STUDIO_OWNER_ID`. El backend verifica que ese correo corresponde a una única cuenta de HEXA con correo confirmado y rol de administrador; no permite acceso a otros administradores.

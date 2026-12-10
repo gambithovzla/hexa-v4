@@ -66,7 +66,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // A cached response must never decide if a session can access the studio.
-            urlPattern: ({ url }) => url.pathname === '/api/auth/is-admin',
+            urlPattern: ({ url }) => url.pathname === '/api/auth/is-admin' || url.pathname.startsWith('/api/studio-scripts/'),
             handler: 'NetworkOnly',
           },
           {

@@ -101,3 +101,10 @@
   .hexa-video-studio .studio-page { padding-top: 1.2rem; }
   .hexa-video-studio .monitor { max-height: 58svh; }
 }
+.hexa-video-studio .ai-script-panel { margin: .85rem 0; padding: .65rem 0 .1rem; border-block: 1px solid var(--line); }
+.hexa-video-studio .ai-script-panel h3 { font: 740 1.29rem/1.15 "Barlow Condensed", system-ui, sans-serif; margin: 0 0 .45rem; }
+.hexa-video-studio .ai-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.hexa-video-studio #ai-generate { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.hexa-video-studio .ai-output { background: var(--ink); border-left: 3px solid var(--accent); padding: .65rem .75rem; margin: .65rem 0; }
+.hexa-video-studio .ai-output p { margin: .32rem 0; }
+.hexa-video-studio #ai-status[data-error=true] { color: #ffae9b; }

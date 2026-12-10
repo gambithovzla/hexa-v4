@@ -1,8 +1,9 @@
 import { editorial, freeTemplate } from './editorial.js';
+import { mountAiGenerator } from './ai-generator.js';
 import { editorDirection } from './editor-direction.js';
 import { copyStill, drawEditorialFrame, renderEditorialCover } from './verdict.js';
 
-export function mountStudio(root) {
+export function mountStudio(root, { api, token }) {
   const catalog = {
    nfl:{
     sport:'NFL', group:'COMODINES DE LA NFC', title:'Packers vs. Cowboys', code:['GB','DAL'], teams:['PACKERS','COWBOYS'], colors:['#bcf178','#9ec1ff'],
@@ -31,7 +32,8 @@ export function mountStudio(root) {
   const ctx=canvas.getContext('2d',{alpha:false});
   const monitor=root.querySelector('.monitor'), promptView=root.querySelector('.prompter');
   let episode, cues, cue=0, cueStart=0, auto, rec, active=false, busy=false, stream, started=0, marks=[], outputUrl, coverUrl;
-  const variations={};
+  const variations={}, generated={};
+  let revision=0, generator;
   const controls=[$('fixture'),...root.querySelectorAll('input[name="edition"]'),$('camera-enable'),$('import-take'),$('edit-form').querySelector('button')];
   controls.push($('sports-mode'),$('free-mode'),$('topic-title'),$('topic-form').querySelector('button'),$('direction'),$('direction-form').querySelector('button'),$('photos'),$('use-stats'),$('use-motion'),$('use-photos'),$('more-camera'),$('featured-text'));
   const optionFields={stats:'use-stats',motion:'use-motion',photos:'use-photos',face:'more-camera'};
@@ -55,8 +57,9 @@ export function mountStudio(root) {
    renderCue();
   }
   function showEpisode(){
-   episode=catalog[selectedKey()];
    const k=selectedKey()+':'+mode();
+   const original=catalog[selectedKey()], draft=generated[k];
+   episode=draft ? {...original, title:draft.title, cover:draft.cover, cards:[], preCards:[]} : original;
    cues=(variations[k]||episode[mode()]).map(a=>a.slice());cue=0;cueStart=0;
    $('fixture-meta').textContent=episode.group+' · '+episode.date;
    const sourceLink=(mode()==='pre'&&episode.preLink)||episode.link;
@@ -72,6 +75,7 @@ export function mountStudio(root) {
    $('record').disabled=locked||!stream;$('record').hidden=active;
    $('stop').hidden=!active;monitor.dataset.recording=String(active);$('remount').disabled=locked||!lastTake;
    $('photo-list').querySelectorAll('button').forEach(x=>x.disabled=locked);
+   generator?.lock();
    renderCue();
   }
   function disposeCamera(){if(disposed)return;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}camera.srcObject=null;$('camera-enable').textContent='Activar cámara';lock();}
@@ -226,7 +230,7 @@ export function mountStudio(root) {
   $('cue-prev').addEventListener('click',()=>gotoCue(cue-1));
   $('cue-next').addEventListener('click',()=>gotoCue(cue+1));
   $('speed').addEventListener('input',()=>{$('speed-value').textContent=$('speed').value+' palabras/min';});
-  controls.slice(0,3).forEach(el=>el.addEventListener('change',showEpisode));
+  controls.slice(0,3).forEach(el=>el.addEventListener('change',()=>{revision++;showEpisode();}));
   $('edit-form').addEventListener('submit',event=>{
    event.preventDefault();
    const entries=[...$('edit-fields').querySelectorAll('textarea')].map(x=>x.value.trim());
@@ -239,7 +243,7 @@ export function mountStudio(root) {
     else useTake(URL.createObjectURL(file),{revoke:true});
    }event.target.value='';});
   function setDesk(free) {
-   if(active||busy)return;isFree=free;
+   if(active||busy)return;revision++;isFree=free;
    $('sports-mode').setAttribute('aria-pressed',String(!free));$('free-mode').setAttribute('aria-pressed',String(free));
    $('sports-picker').hidden=free;$('topic-form').hidden=!free;
    showEpisode();
@@ -248,7 +252,9 @@ export function mountStudio(root) {
   $('free-mode').addEventListener('click',()=>setDesk(true));
   $('topic-form').addEventListener('submit',e=>{
    e.preventDefault();const newTitle=$('topic-title').value.trim();if(!newTitle)return;
-   catalog.libre.title=newTitle;catalog.libre.cover=newTitle;showEpisode();writeStatus('Título actualizado para la próxima toma.');
+   revision++;catalog.libre.title=newTitle;catalog.libre.cover=newTitle;
+   if(generated['libre:post']) generated['libre:post']={...generated['libre:post'],title:newTitle};
+   showEpisode();writeStatus('Título actualizado para la próxima toma.');
   });
   for(const [k,v] of Object.entries(optionFields))$(v).addEventListener('change',()=>{
    direction[k]=$(v).checked;
@@ -295,6 +301,7 @@ export function mountStudio(root) {
   function dispose() {
    if (disposed) return;
    disposed=true;
+   generator?.dispose();
    window.removeEventListener('pagehide', onPageHide);
    clearInterval(auto);
    if (rec) {
@@ -314,6 +321,31 @@ export function mountStudio(root) {
   }
   const onPageHide=event=>{if(!event.persisted)dispose();};
   window.addEventListener('pagehide', onPageHide);
-  showEpisode();showDirection();lock();
+  showEpisode();showDirection();
+  generator=mountAiGenerator(root,{
+   api,token,isLocked:()=>busy||active,
+   context:()=>{
+    const kind=mode(), fixture=catalog[selectedKey()];
+    const source=kind==='pre'?(fixture.preLink||fixture.link):fixture.link;
+    return {
+     selection:selectedKey()+':'+kind, revision,
+     mode:isFree?'libre':kind==='pre'?'previa':'pospartido',
+     defaultTopic:isFree?'':fixture.title,
+     sourceContext:isFree?'':[
+      fixture.title+' · '+fixture.date,
+      source?'Fuente editorial: '+source:'',
+      ...fixture[kind].map(beat=>beat[2]),
+     ].join('\n'),
+    };
+   },
+   apply:draft=>{
+    const key=selectedKey()+':'+mode();
+    generated[key]=draft;
+    variations[key]=draft.beats.map(beat=>[beat.label,beat.headline,beat.line]);
+    if(isFree)$('topic-title').value=draft.title;
+    revision++;showEpisode();
+   },
+  });
+  lock();
   return dispose;
 }
