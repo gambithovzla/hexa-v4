@@ -6,15 +6,15 @@ import './studio.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-function Workspace() {
+function Workspace({ token }) {
   const container = useRef(null);
   useEffect(() => {
     const root = container.current;
     // This string is authored static markup bundled by Vite, not user input.
     // All runtime text is assigned to textContent or input values.
     root.innerHTML = markup;
-    return mountStudio(root);
-  }, []);
+    return mountStudio(root, { api: API_URL, token });
+  }, [token]);
   return <div className="hexa-video-studio" ref={container} />;
 }
 
@@ -60,7 +60,7 @@ export default function StudioWorkspace() {
   const status = isLoading ? 'loading' : !session ? 'forbidden'
     : verification?.session === session ? verification.status : 'loading';
 
-  if (status === 'allowed') return <Workspace />;
+  if (status === 'allowed') return <Workspace token={session} />;
   return (
     <main className="hexa-video-studio studio-gate">
       <p className="eyebrow">HEXA / ESTUDIO</p>

@@ -7,6 +7,7 @@
  */
 
 import pool from './db.js';
+import { STUDIO_SQL } from './services/studio-scripts/store.js';
 
 export async function runMigrations() {
   const client = await pool.connect();
@@ -23,6 +24,8 @@ export async function runMigrations() {
         created_at    TIMESTAMP   DEFAULT NOW()
       )
     `);
+
+    await client.query(STUDIO_SQL);
 
     // ── bankroll ──────────────────────────────────────────────────────────────
     await client.query(`

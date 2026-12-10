@@ -16,6 +16,28 @@
 <p class="source-note"><strong id="fixture-meta"></strong><br><a id="fixture-source" target="_blank" rel="noopener noreferrer">Consultar fuente oficial</a></p>
 </div>
 <form id="topic-form" hidden><label for="topic-title">Título de tu video</label><input id="topic-title" type="text" maxlength="64" value="Lo que sí vale tu tiempo" required><button type="submit">Usar este título</button><p class="quiet">El guion de ejemplo se puede reemplazar entero.</p></form>
+<section class="ai-script-panel" aria-labelledby="ai-script-title">
+<h3 id="ai-script-title">Generar guion</h3>
+<form id="ai-script-form">
+<label for="ai-topic">Tema o enfoque</label>
+<input id="ai-topic" type="text" maxlength="260" placeholder="Ej.: Cómo ser papá cambió mi forma de jugar">
+<label for="ai-model">Modelo</label>
+<select id="ai-model" aria-describedby="ai-status"></select>
+<label for="ai-seconds">Duración aproximada</label><select id="ai-seconds"><option value="30">30 s</option><option value="45">45 s</option><option value="60" selected>60 s</option><option value="75">75 s</option><option value="90">90 s</option></select>
+<details><summary>Añadir datos o fuentes (opcional)</summary>
+<label for="ai-context">Contexto para el modelo</label><textarea id="ai-context" maxlength="1100" rows="3" placeholder="Pega datos confirmados que quieras incluir. El modelo no abrirá tus enlaces."></textarea>
+</details>
+<div class="ai-actions"><button type="submit" id="ai-generate" disabled>Generar con IA</button><button type="button" id="ai-refresh">Ver conexiones</button></div>
+<p id="ai-status" role="status" class="quiet">Comprobando qué modelos están conectados…</p>
+</form>
+<div class="ai-output" id="ai-output" hidden aria-label="Borrador generado">
+<p class="eyebrow" id="ai-result-model"></p><strong id="ai-result-title"></strong>
+<p>Texto de portada: <span id="ai-result-cover"></span></p>
+<label for="ai-result-caption">Caption y hashtags</label><textarea id="ai-result-caption" readonly rows="4"></textarea>
+<p id="ai-result-review" class="quiet"></p>
+<div class="ai-actions"><button type="button" id="ai-use">Usar en teleprompter</button><button type="button" id="ai-copy">Copiar caption</button></div>
+</div>
+</section>
 <details class="script-details"><summary>Ver o editar el guion completo</summary><form id="edit-form"><div id="edit-fields"></div><button type="submit">Usar este guion</button><p class="quiet">Los cambios se quedan en esta pestaña.</p></form></details>
 </section>
 <section class="studio-record studio-card" aria-labelledby="record-title">
