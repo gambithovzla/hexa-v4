@@ -65,6 +65,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg}', '**/!(icon-*|favicon-*|apple-touch-icon).png'],
         runtimeCaching: [
           {
+            // A cached response must never decide if a session can access the studio.
+            urlPattern: ({ url }) => url.pathname === '/api/auth/is-admin',
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: ({ url }) => url.pathname === '/api/nfl/games',
             handler: 'NetworkOnly',
           },

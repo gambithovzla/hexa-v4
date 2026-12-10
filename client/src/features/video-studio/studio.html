@@ -1,0 +1,67 @@
+<header class="mast"><div class="mast-inner"><a class="brand brand-link" href="/"><span class="brand-symbol" aria-hidden="true">H</span><span>HEXA<span class="brand-dot">.</span> <small>ESTUDIO</small></span></a><a class="sample" href="/">Volver a HEXA</a></div></header>
+<main class="studio-page">
+<header class="studio-intro"><p class="eyebrow">ESTUDIO EDITORIAL · VIDEO 9:16</p><h1>Del partido al reel.</h1><p class="intro">Graba una sola toma con el teleprompter. El Veredicto mantiene el foco en ti y corta a los datos solo cuando aportan.</p></header>
+<div class="studio-layout">
+<section class="studio-prep studio-card" aria-labelledby="prepare">
+<h2 id="prepare">1. Elige tu análisis</h2>
+<p class="quiet">Elige un partido de archivo o abre un guion para cualquier tema.</p>
+<div class="desk-mode" role="group" aria-label="Formato de contenido"><button type="button" id="sports-mode" aria-pressed="true">HEXA Deportes</button><button type="button" id="free-mode" aria-pressed="false">Tema libre</button></div>
+<div id="sports-picker">
+<label for="fixture">Partido</label><select id="fixture">
+<option value="nfl">NFL · Packers vs. Cowboys</option>
+<option value="soccer">Fútbol · Barça vs. Real Madrid</option>
+<option value="mlb">MLB · Dodgers vs. Yankees</option>
+</select>
+<fieldset><legend>Tipo de guion</legend><label><input type="radio" name="edition" value="post" checked> Después del partido</label><label><input type="radio" name="edition" value="pre"> Previa de ejemplo</label></fieldset>
+<p class="source-note"><strong id="fixture-meta"></strong><br><a id="fixture-source" target="_blank" rel="noopener noreferrer">Consultar fuente oficial</a></p>
+</div>
+<form id="topic-form" hidden><label for="topic-title">Título de tu video</label><input id="topic-title" type="text" maxlength="64" value="Lo que sí vale tu tiempo" required><button type="submit">Usar este título</button><p class="quiet">El guion de ejemplo se puede reemplazar entero.</p></form>
+<details class="script-details"><summary>Ver o editar el guion completo</summary><form id="edit-form"><div id="edit-fields"></div><button type="submit">Usar este guion</button><p class="quiet">Los cambios se quedan en esta pestaña.</p></form></details>
+</section>
+<section class="studio-record studio-card" aria-labelledby="record-title">
+<h2 id="record-title">2. Una sola toma</h2>
+<div class="monitor">
+<video id="camera" muted playsinline aria-label="Vista previa de cámara"></video>
+<div class="monitor-guides" aria-hidden="true"></div>
+<div class="prompter"><p id="cue-label" class="eyebrow"></p><p id="cue-text"></p></div>
+<span id="clock" class="record-clock">0:00</span>
+</div>
+<div class="studio-score" aria-live="polite"><span id="board-teams"></span><strong id="board-ref"></strong></div>
+<div class="cue-controls"><button type="button" id="cue-prev" aria-label="Bloque anterior">Anterior</button><span id="cue-position"></span><button type="button" id="cue-next" aria-label="Bloque siguiente">Siguiente</button></div>
+<label for="speed" class="speed-label">Velocidad de lectura <output id="speed-value" for="speed">155 palabras/min</output></label>
+<input type="range" id="speed" min="90" max="210" value="155" step="5">
+<div class="record-buttons"><button type="button" id="camera-enable">Activar cámara</button><button type="button" id="record" disabled>Grabar</button><button type="button" id="stop" hidden>Terminar y editar</button></div>
+<p class="quiet camera-note">El teleprompter no sale en el video. Puedes dejar que avance solo o cambiar de bloque. Máximo 90 segundos por toma.</p>
+<div class="alternatives"><label for="import-take" class="like-button">Usar un video del teléfono</label><input id="import-take" type="file" accept="video/*" class="visually-hidden"></div>
+</section>
+<section class="studio-edit studio-card" aria-labelledby="edit-title">
+<h2 id="edit-title">3. Dirige la edición</h2>
+<p class="quiet">Pide cambios antes de descargar. No tienes que grabar de nuevo.</p>
+<form id="direction-form">
+<label for="direction">Dale una indicación al editor</label>
+<textarea id="direction" maxlength="300" rows="3" placeholder="Más estadísticas, menos cámara, y agrega una animación."></textarea>
+<button type="submit">Aplicar indicación</button>
+<p id="direction-status" role="status" aria-live="polite">El editor entiende indicaciones de láminas, fotos, animación y tiempo en cámara.</p>
+</form>
+<details class="manual-direction" open><summary>Ajustes del montaje</summary>
+<div class="switches">
+<label><input id="use-stats" type="checkbox" checked> Láminas de apoyo</label>
+<label><input id="use-motion" type="checkbox" checked> Animar gráficos</label>
+<label><input id="use-photos" type="checkbox"> Mostrar fotos adjuntas</label>
+<label><input id="more-camera" type="checkbox"> Más tiempo en cámara</label>
+</div>
+<label for="featured-text">Frase en pantalla (opcional)</label><input type="text" id="featured-text" maxlength="95" placeholder="Una idea que quieras subrayar">
+<label for="photos" class="like-button add-photos">Adjuntar hasta 3 fotos</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden"><div id="photo-list" aria-live="polite"></div>
+<p class="quiet">Solo fotos propias o con permiso. No se suben a un servicio ni se generan fotos falsas del partido.</p>
+</details>
+<button type="button" id="remount" disabled>Volver a montar la misma toma</button>
+<p id="take-label" class="quiet">Aún no hay una toma. El editor admite hasta 90 segundos.</p>
+<p id="status" role="status" aria-live="polite">Cuando termines tu toma, HEXA hará el montaje automáticamente.</p>
+<progress id="edit-progress" max="100" value="0" hidden aria-label="Montando el video"></progress>
+<video id="output" controls playsinline preload="metadata" hidden aria-label="Vista previa del video editado"></video>
+<div class="download-actions"><a id="download" class="like-button primary" hidden>Descargar video</a><a id="cover" class="like-button" hidden>Descargar portada</a></div>
+<p class="quiet">Archivo vertical. Tu cámara y tu micrófono se procesan en este navegador; la toma no se sube al servidor. Aquí no se publica nada en redes.</p>
+</section>
+</div>
+<footer>HEXA ESTUDIO / EL VEREDICTO</footer>
+</main>

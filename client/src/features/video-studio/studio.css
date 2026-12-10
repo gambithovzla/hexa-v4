@@ -1,0 +1,103 @@
+.hexa-video-studio {
+  --ink: #1b1b1d;
+  --panel: #242424;
+  --paper: #f2ebdd;
+  --muted: #c7c0b4;
+  --line: #4b4741;
+  --accent: #ff854d;
+  color-scheme: dark;
+  color: var(--paper);
+  background: var(--ink);
+  font: 400 1rem/1.55 system-ui, sans-serif;
+  min-height: 100dvh;
+}
+.hexa-video-studio *, .hexa-video-studio *::before, .hexa-video-studio *::after { box-sizing: border-box; }
+.hexa-video-studio [hidden] { display: none !important; }
+.hexa-video-studio a { color: var(--accent); }
+.hexa-video-studio a:focus-visible, .hexa-video-studio button:focus-visible, .hexa-video-studio input:focus-visible,
+.hexa-video-studio select:focus-visible, .hexa-video-studio textarea:focus-visible, .hexa-video-studio summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.hexa-video-studio .mast { border-bottom: 1px solid var(--line); }
+.hexa-video-studio .mast-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  width: min(100% - 2rem, 1340px); margin: auto; padding: 1rem 0;
+}
+.hexa-video-studio .brand, .hexa-video-studio .mast .sample { color: var(--paper); text-decoration: none; }
+.hexa-video-studio .brand {
+  display: inline-flex; align-items: center; gap: .55rem; font: 800 1.5rem/1 "Barlow Condensed", system-ui, sans-serif;
+  letter-spacing: .055em;
+}
+.hexa-video-studio .brand-symbol { padding: .32rem .45rem; background: #e8591a; color: #121212; }
+.hexa-video-studio .brand-dot { color: var(--accent); }
+.hexa-video-studio .brand small { padding-left: .4rem; font-size: .85rem; color: var(--muted); }
+.hexa-video-studio .mast .sample { font-size: .91rem; padding: .55rem 0 .55rem .5rem; }
+.hexa-video-studio .studio-page { width: min(100% - 2rem, 1340px); margin: auto; padding: 1.8rem 0 0; }
+.hexa-video-studio .studio-intro { border-left: 4px solid var(--accent); padding: .05rem 0 .05rem 1rem; margin: 0 0 1.7rem; }
+.hexa-video-studio .eyebrow { margin: 0; font-weight: 750; color: var(--accent); font-size: .75rem; letter-spacing: .14em; }
+.hexa-video-studio h1, .hexa-video-studio h2 { font-family: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; line-height: 1.02; }
+.hexa-video-studio h1 { font-size: clamp(2.6rem, 6vw, 5.15rem); margin: .22rem 0 .55rem; font-weight: 800; }
+.hexa-video-studio h2 { font-size: 1.8rem; margin: .1rem 0 .65rem; font-weight: 750; }
+.hexa-video-studio .intro { max-width: 44rem; margin: 0; color: var(--muted); }
+.hexa-video-studio .studio-layout { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: start; gap: .85rem; }
+.hexa-video-studio .studio-card { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid #7e7465; padding: 1rem; }
+.hexa-video-studio .studio-record { border-top-color: var(--accent); }
+.hexa-video-studio .quiet, .hexa-video-studio .source-note { font-size: .875rem; color: var(--muted); margin: .55rem 0 .7rem; }
+.hexa-video-studio label, .hexa-video-studio legend { font-size: .9rem; color: var(--muted); }
+.hexa-video-studio label { display: block; }
+.hexa-video-studio input[type=text], .hexa-video-studio select, .hexa-video-studio textarea {
+  font: inherit; color: var(--paper); background: #1a1918; border: 1px solid var(--line);
+  width: 100%; padding: .58rem .65rem; margin: .15rem 0 .55rem; border-radius: 2px;
+}
+.hexa-video-studio textarea { resize: vertical; }
+.hexa-video-studio fieldset { margin: .45rem 0 .7rem; padding: .35rem .6rem .45rem; border: 1px solid var(--line); }
+.hexa-video-studio button, .hexa-video-studio .like-button {
+  min-height: 44px; font: 650 .875rem/1.2 system-ui, sans-serif; display: inline-flex; align-items: center;
+  color: var(--paper); text-decoration: none; background: #1b1b1a; border: 1px solid #706558; border-radius: 2px;
+  padding: .53rem .7rem; cursor: pointer;
+}
+.hexa-video-studio button:hover:not(:disabled), .hexa-video-studio .like-button:hover { border-color: var(--accent); }
+.hexa-video-studio button:disabled { opacity: .5; cursor: not-allowed; }
+.hexa-video-studio #record, .hexa-video-studio #stop, .hexa-video-studio .primary,
+.hexa-video-studio .desk-mode [aria-pressed=true] { color: #1b1b1d; background: var(--paper); border-color: var(--paper); }
+.hexa-video-studio .desk-mode { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin: .7rem 0; }
+.hexa-video-studio .desk-mode button { justify-content: center; }
+.hexa-video-studio .script-details, .hexa-video-studio .manual-direction { margin: .8rem 0; padding-top: .6rem; border-top: 1px solid var(--line); }
+.hexa-video-studio summary { color: var(--paper); cursor: pointer; line-height: 1.45; padding-bottom: .4rem; }
+.hexa-video-studio .monitor { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 9/11; min-height: 240px; max-height: 490px; background: #161616; }
+.hexa-video-studio .monitor video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); z-index: -1; }
+.hexa-video-studio .monitor-guides { position: absolute; inset: 23% 16% 14%; border: 1px dashed #f2ebdd66; pointer-events: none; }
+.hexa-video-studio .prompter { background: #161616e8; max-height: 68%; overflow: auto; text-align: center; padding: .6rem .8rem 1rem; }
+.hexa-video-studio .prompter #cue-text { font-size: clamp(1.16rem, 3.15vw, 1.67rem); font-weight: 680; line-height: 1.32; margin: .25rem 0 0; }
+.hexa-video-studio .prompter #cue-text.long-cue { font-size: clamp(1.06rem, 2.75vw, 1.35rem); }
+.hexa-video-studio .record-clock { position: absolute; bottom: .55rem; right: .55rem; padding: .2rem .5rem; background: #161616de; color: var(--paper); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hexa-video-studio [data-recording=true] .record-clock { background: #a32a20; color: #fff; }
+.hexa-video-studio .studio-score { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .42rem .5rem; margin: .44rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.hexa-video-studio .studio-score strong { text-align: right; font-variant-numeric: tabular-nums; }
+.hexa-video-studio .cue-controls, .hexa-video-studio .record-buttons, .hexa-video-studio .alternatives, .hexa-video-studio .download-actions { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: .55rem 0; }
+.hexa-video-studio .cue-controls, .hexa-video-studio .speed-label { display: flex; justify-content: space-between; gap: .48rem; }
+.hexa-video-studio input[type=range], .hexa-video-studio progress { width: 100%; }
+.hexa-video-studio input, .hexa-video-studio progress { accent-color: var(--accent); }
+.hexa-video-studio .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hexa-video-studio .alternatives:focus-within label.like-button, .hexa-video-studio .manual-direction:has(input[type=file]:focus-visible) .add-photos { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hexa-video-studio .switches { display: grid; gap: .22rem; margin-bottom: .6rem; }
+.hexa-video-studio .switches label { display: flex; align-items: center; gap: .45rem; min-height: 29px; }
+.hexa-video-studio .switches input { width: 1.05rem; height: 1.05rem; }
+.hexa-video-studio #photo-list { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin: .44rem 0; }
+.hexa-video-studio #photo-list img { width: 44px; height: 44px; object-fit: cover; }
+.hexa-video-studio #output { width: 100%; max-width: 26rem; max-height: 65svh; object-fit: contain; aspect-ratio: 9/16; background: #181818; }
+.hexa-video-studio #status, .hexa-video-studio #direction-status { font-size: .9rem; }
+.hexa-video-studio #status[data-error=true] { color: #ffae9b; }
+.hexa-video-studio footer { margin-top: 1.8rem; padding: 1rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; letter-spacing: .08em; }
+.hexa-video-studio.studio-gate { padding: 4rem clamp(1rem, 8vw, 8rem); }
+@media (max-width: 1050px) {
+  .hexa-video-studio .studio-layout { grid-template-columns: 1fr 1.15fr; }
+  .hexa-video-studio .studio-edit { grid-column: 1 / -1; }
+}
+@media (max-width: 690px) {
+  .hexa-video-studio .studio-layout { grid-template-columns: minmax(0, 1fr); }
+  .hexa-video-studio .studio-edit { grid-column: auto; }
+  .hexa-video-studio .studio-page, .hexa-video-studio .mast-inner { width: calc(100% - 1.25rem); }
+  .hexa-video-studio .studio-page { padding-top: 1.2rem; }
+  .hexa-video-studio .monitor { max-height: 58svh; }
+}
