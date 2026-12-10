@@ -13,7 +13,7 @@
  *   on each tab visit so it always reads the latest localStorage snapshot.
  */
 
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { Box, Typography } from '@mui/material';
 import { Shell }             from './components/shell';
 import GameSelectorClassic  from './components/GameSelector';
@@ -384,7 +384,20 @@ function LockedModuleView({ lang, onBack, title, subtitle }) {
 
 // ── Root ──────────────────────────────────────────────────────────────────────
 
+const StudioWorkspace = lazy(() => import('./features/video-studio/StudioWorkspace.jsx'));
+
 export default function App() {
+  if (/^\/admin\/estudio\/?$/.test(window.location.pathname)) {
+    return (
+      <Suspense fallback={<p role="status">Abriendo Estudio HEXA…</p>}>
+        <StudioWorkspace />
+      </Suspense>
+    );
+  }
+  return <HexaDashboard />;
+}
+
+function HexaDashboard() {
   const { sport, setSport } = useSport();
   const { isLeague } = useHexaTheme();
   const GameSelector  = isLeague ? GameSelectorLeague  : GameSelectorClassic;

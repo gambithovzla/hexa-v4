@@ -310,6 +310,8 @@ export default function Sidebar({
         label: L('Architect', 'Arquitecto', lang) },
       isAdmin && { key: 'batch', tab: 'batch', icon: ICONS.synergy,
         label: L('Batch Scan', 'Batch Scan', lang) },
+      isAdmin && { key: 'video-studio', action: () => { window.location.href = '/admin/estudio'; },
+        icon: ICONS.dataset, label: L('Recording Studio', 'Estudio de grabación', lang) },
       isAdmin && { key: 'tools', tab: 'tools', icon: ICONS.dataset,
         label: L('Tools', 'Herramientas', lang) },
     ].filter(Boolean);
