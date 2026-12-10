@@ -38,6 +38,12 @@ test('parses structured video scripts and rejects a Claude model substitution', 
   assert.deepEqual(resultFromCli('google', JSON.stringify({ status: 'SUCCESS', structured_output: sample })), { result: sample });
 });
 
+test('normalizes provider hashtag formatting without inventing tags or changing the script', () => {
+  const ca = hashtags => JSON.stringify({ structured_output: { ...sample, hashtags }, modelUsage: { 'claude-sonnet-5-5': {} } });
+  assert.deepEqual(resultFromCli('claude', ca(['Paternidad', '#Video juegos', '##Historias', 'paternidad', '#no-url!']), 'claude-sonnet-5-5'), { result: sample });
+  assert.deepEqual(resultFromCli('claude', ca(['#Paternidad', 'paternidad', '##Paternidad', '#no-url!']), 'claude-sonnet-5-5'), { error: 'invalid_output' });
+});
+
 test('uses only home/tool location environment, never provider or bridge keys', () => {
   assert.deepEqual(subscriptionEnvironment({
     PATH: '/tools', OPENAI_API_KEY: 'dummy', ANTHROPIC_API_KEY: 'dummy', GEMINI_API_KEY: 'dummy',

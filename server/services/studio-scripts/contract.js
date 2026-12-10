@@ -71,6 +71,7 @@ export function makePrompt(request) {
   return [
     'Eres editor de HEXA. Escribe español latino natural y fácil de decir a cámara, no una lista ni una nota de prensa.',
     'Devuelve únicamente el objeto JSON. Los campos: title (64 caracteres máximo), cover (54), caption (1100; descripción separada de las etiquetas), hashtags (3 a 7 distintos), beats (exactamente 4 objetos label, headline y line) y review (0 a 5 puntos por verificar).',
+    'Cada etiqueta empieza con #, por ejemplo #ModoPapa, sin espacios ni signos aparte del guion bajo.',
     'Los cuatro bloques llevan gancho desde la primera frase, desarrollo con un punto concreto, contraste y cierre memorable. Cada headline va en pantalla (64 caracteres máx.), label tiene máximo 30 caracteres y line es solo la voz del presentador (500 caracteres máx.).',
     'El guion completo debe sumar alrededor de ' + words + ' palabras (' + data.seconds + ' s). Incluye portada breve y un caption que aporte contexto, no que repita el guion.',
     'En deportes, separa hechos, análisis y opinión. No inventes cifras, resultados, lesiones, fuentes ni citas; si no hay datos, plantea el ángulo sin afirmar lo que falta y anótalo en review. Una previa no anticipa marcadores. No hables de apuestas ni recomiendes picks.',

@@ -43,6 +43,19 @@ export function classifyCliFailure(value) {
   return 'provider_error';
 }
 
+function normalizeProviderHashtags(values) {
+  if (!Array.isArray(values)) return values;
+  const tags = new Map();
+  for (const value of values) {
+    if (typeof value !== 'string') continue;
+    const tag = '#' + value.normalize('NFC').trim().replace(/^#+\s*/, '').replace(/\s+/gu, '');
+    if (tag.length <= 40 && /^#[\p{L}\p{N}_]+$/u.test(tag) && !tags.has(tag.toLowerCase())) {
+      tags.set(tag.toLowerCase(), tag);
+    }
+  }
+  return [...tags.values()].slice(0, 7);
+}
+
 export function resultFromCli(provider, output, slug) {
   try {
     let value;
@@ -64,7 +77,7 @@ export function resultFromCli(provider, output, slug) {
       if (row.status !== 'SUCCESS') return { error: classifyCliFailure(String(row.error ?? row.status)) };
       value = row.structured_output ?? JSON.parse(row.response);
     }
-    return { result: scriptResult(value) };
+    return { result: scriptResult({ ...value, hashtags: normalizeProviderHashtags(value?.hashtags) }) };
   } catch { return { error: 'invalid_output' }; }
 }
 
