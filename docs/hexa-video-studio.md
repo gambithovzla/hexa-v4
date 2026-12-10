@@ -84,3 +84,5 @@ hora, borra el tema original cuando el trabajo termina y deja consultar el
 resultado hasta 24 horas. Las solicitudes vencidas no se reenvían automáticamente.
 Los borradores de IA no reemplazan una toma ya grabada. Las imágenes, cámara y
 audio siguen locales y no se envían con el tema.
+
+Para producción también se acepta `HEXA_STUDIO_OWNER_EMAIL` en lugar de `HEXA_STUDIO_OWNER_ID`. El backend verifica que ese correo corresponde a una única cuenta de HEXA con correo confirmado y rol de administrador; no permite acceso a otros administradores.
