@@ -1,8 +1,17 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        app: fileURLToPath(new URL('./index.html', import.meta.url)),
+        cartelera: fileURLToPath(new URL('./cartelera/index.html', import.meta.url)),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -68,7 +77,7 @@ export default defineConfig({
         runtimeCaching: [
           {
             // A cached response must never decide if a session can access the studio.
-            urlPattern: ({ url }) => url.pathname === '/api/auth/is-admin' || url.pathname.startsWith('/api/studio-scripts/'),
+            urlPattern: ({ url }) => url.pathname === '/api/auth/is-admin' || url.pathname.startsWith('/api/studio-scripts/') || url.pathname.startsWith('/api/cartelera/'),
             handler: 'NetworkOnly',
           },
           {

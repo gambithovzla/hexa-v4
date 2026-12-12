@@ -307,6 +307,9 @@ main{padding:0 24px 34px}.head{display:flex;align-items:center;gap:16px;justify-
 @media(max-width:365px){main{padding:0 9px 20px}.head h1{font-size:21px}.day .date{min-width:93px;font-size:11px}.day .date .ico{display:none}.day button{min-width:27px}.filters .num{display:none}.row{grid-template-columns:minmax(0,1fr) 30px;gap:0;padding:0 0 5px}.row .lead{min-height:65px;padding:8px 8px 5px 4px;grid-template-columns:48px minmax(0,1fr) auto;gap:8px}.row .club{font-size:13px}.road,.noquote{grid-column:1/3;grid-row:2}.row .road{padding:3px 8px}.road .price{flex-direction:row;gap:6px;font-size:12px}.row .save{grid-row:1;grid-column:2}.mode{font-size:9px;margin-right:1px}.tools .iconbtn{min-width:34px}.logo svg{width:80px}.mobilehero .poster{padding:7px 7px 11px}.mobilehero .poster .side{font-size:11px}.poster .score{font-size:34px}.callout>small{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.show-detail .details{animation:in .16s ease-out}@keyframes in{from{transform:translateY(8px);opacity:.7}}}
 .app-return{color:inherit;text-decoration:underline;text-underline-offset:3px}.app-return:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.tabs{overflow-x:auto;scrollbar-width:thin}.tabs button{white-space:nowrap;flex:1 0 auto}
+.extra-search{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin:.75rem 0}.extra-search input{display:block;width:100%;padding:.45rem .6rem;border:1px solid var(--line);font:inherit;margin-top:.3rem;border-radius:4px;background:white;color:var(--navy)}
+.extra-overflow{overflow-x:auto}.extra-table{border-collapse:collapse;width:100%;font-size:.78rem;text-align:right}.extra-table th,.extra-table td{padding:.36rem;border-bottom:1px solid var(--line)}.extra-table th:first-child{text-align:left}.extra-table small{color:var(--muted);font-weight:400}
 </style>
 </head>
 <body>
@@ -458,14 +461,64 @@ function quotes(e,full){
  content+='<p class="hint">'+(feed.mode==='demo'?'Precios de ejemplo.':(e.status==='live'?'Captura de referencia, no oferta en vivo. ':'Referencia, no oferta confirmada. ')+'La hora corresponde a la lectura, no a la publicación de la cuota.')+'</p>';
  return content;
 }
+const extraMessages={
+ idle:['Aún no consultado','Consulta bajo demanda para no gastar llamadas innecesarias.'],
+ loading:['Consultando…','Buscando las últimas cifras disponibles.'],
+ signin:['Inicia sesión en HEXA','Se requiere tu sesión de HEXA para ver las líneas de jugadores.'],
+ forbidden:['Acceso no habilitado','Los props de esta cartelera están habilitados solo para administradores.'],
+ disabled:['Proveedor no habilitado','El servidor aún no habilitó el feed de props de la cartelera.'],
+ not_deployed:['Props aún no disponibles','La API de props aún no está publicada en el servidor de HEXA.'],
+ unsupported:['Sin cobertura','Este deporte o liga todavía no tiene conexión para esta vista.'],
+ outside_window:['Fuera de la ventana','Este feed no ofrece el archivo histórico de props ni partidos lejanos.'],
+ no_event:['Sin evento verificado','El proveedor todavía no ofrece una coincidencia segura para este partido.'],
+ finished:['Mercado cerrado','El partido ya terminó. No mostramos cotizaciones antiguas como actuales.'],
+ empty:['Sin datos publicados','La fuente consultada no publicó registros para este partido.'],
+ rate_limit:['Límite de consultas','Hoy no se harán más consultas nuevas. Se protege la cuota de la API.'],
+ error:['Fuente no disponible','No se pudo obtener o verificar la respuesta. Vuelve a intentar más tarde.'],
+};
+const extraButton=(kind,label)=>'<button class="analyzebtn" data-act="extra-load" data-val="'+kind+'">'+label+'</button>';
+function extraState(kind,e){
+ return window.hexaExtras?.state(kind,e.id,day)||{status:'idle'};
+}
+function extraNotice(kind,status){
+ const labels=extraMessages[status]||extraMessages.error;
+ const ctas=status==='signin'?'<p><a class="app-return" href="/">Volver a HEXA para iniciar sesión</a></p>':
+  ['idle','error','empty','no_event'].includes(status)?extraButton(kind,status==='idle'?'Consultar':'Reintentar'):'';
+ return '<h3>'+labels[0]+'</h3><p role="status">'+labels[1]+'</p>'+ctas;
+}
+function loadExtra(force=false){
+ const e=current();
+ if(!e||feed.mode==='demo'||!['props','players'].includes(tab)||tab==='props'&&e.status==='final')return;
+ window.hexaExtras?.load(tab,e.id,day,force);
+}
+function renderPropRows(rows){
+ return rows.map((p,i)=>(i?'<hr class="subrule">':'')+'<span class="player">'+html(p.player)+'</span><div class="pmarket">'+html(p.market)+'</div><p class="hint">'+html(p.provider)+
+   (p.updatedAt?' · Publicación: '+html(stamp(p.updatedAt))+' Lima':' · Hora de la casa no publicada')+'</p>'+
+   prices(p.options.map(o=>o.price),p.options.map(o=>o.label),true)).join('');
+}
 function props(e){
- if(e.status==='final')return '<h3>Mercado cerrado</h3><p>Este partido ya terminó.</p>';
- if(stale(e))return '<h3>Sin datos recientes</h3><p>Las líneas individuales se ocultan hasta actualizar la fuente.</p>';
- const actual=(e.props||[]).filter(p=>p.player&&p.market&&p.line!=null&&validPrice(p.over)&&validPrice(p.under));
- const missing=!actual.length;
- const options=missing&&propExample?[{player:'Jugador A',market:'Remates a puerta',line:1.5,over:2.20,under:1.63}]:actual;
- const mark=missing?'<h3>Sin props publicados</h3><p>No hay líneas de jugadores verificadas para este encuentro en la fuente consultada.</p><button class="analyzebtn" data-act="example">'+(propExample?'Ocultar ejemplo':'Ver un ejemplo ficticio')+'</button>':'<h3>Props de jugadores</h3>';
- return mark+(options.length?(missing?'<hr class="subrule"><div class="health">EJEMPLO FICTICIO · NO PERTENECE A ESTE PARTIDO</div>':'')+options.map((p,i)=>(i?'<hr class="subrule">':'')+'<span class="player">'+html(p.player)+'</span><div class="pmarket">'+html(p.market)+'</div>'+prices([p.over,p.under],['Más de '+p.line,'Menos de '+p.line],true)).join('')+'<p class="hint">'+(missing?'Datos ilustrativos, no disponibles para apostar.':'Precios de referencia, no confirmados en la casa.')+'</p>':'');
+ if(e.status==='final')return extraNotice('props','finished');
+ if(feed.mode==='demo')return '<h3>Sin props publicados</h3><p>En el modo ejemplo no se consulta al proveedor.</p><button class="analyzebtn" data-act="example">'+(propExample?'Ocultar ejemplo':'Ver un ejemplo ficticio')+'</button>'+
+  (propExample?'<hr class="subrule"><div class="health">EJEMPLO FICTICIO · NO PERTENECE A ESTE PARTIDO</div>'+renderPropRows([{player:'Jugador A',market:'Remates a puerta',provider:'Datos ficticios',options:[{label:'Más de 1.5',price:2.20},{label:'Menos de 1.5',price:1.63}]}]):'');
+ const data=extraState('props',e);
+ if(data.status!=='available')return extraNotice('props',data.status);
+ return '<h3>Props de jugadores</h3><p class="hint">The Odds API · Lectura: '+html(stamp(data.observedAt))+' Lima. Precios de referencia, no confirmados en tu casa.</p>'+
+  '<label class="extra-search">Buscar jugador en props<input type="search" data-extra-search autocomplete="off" placeholder="Nombre del jugador"></label>'+
+  data.props.map(p=>'<article data-extra-row data-extra-player="'+html(clean(p.player))+'">'+renderPropRows([p])+'<hr class="subrule"></article>').join('')+extraButton('props','Actualizar props');
+}
+function players(e){
+ if(feed.mode==='demo')return '<h3>Sin datos reales</h3><p>El modo ejemplo no consulta estadísticas de jugadores.</p>';
+ if(e.sport!=='soccer')return extraNotice('players','unsupported');
+ const data=extraState('players',e);
+ if(data.status!=='available')return extraNotice('players',data.status);
+ const cols=window.hexaExtras.columns;
+ return '<h3>Jugadores · Estadísticas</h3><p class="hint">ESPN · Lectura: '+html(stamp(data.observedAt))+' Lima. Estas son estadísticas, no cuotas.</p>'+
+ '<label class="extra-search">Buscar jugador<input type="search" data-extra-search autocomplete="off" placeholder="Nombre del jugador"></label>'+
+ data.teams.map(t=>'<h4>'+html(t.team)+'</h4><div class="extra-overflow"><table class="extra-table"><thead><tr><th scope="col">Jugador</th>'+
+  cols.map(([,label,short])=>'<th scope="col"><abbr title="'+html(label)+'">'+html(short)+'</abbr></th>').join('')+'</tr></thead><tbody>'+
+  t.players.map(p=>'<tr data-extra-row data-extra-player="'+html(clean(p.player))+'"><th scope="row">'+html(p.player)+(p.starter?' <small>Titular</small>':'')+'</th>'+
+   cols.map(([key])=>'<td>'+html(p.values[key]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+
+ '<p class="hint">REM remates · AP a puerta · G goles · ASI asistencias · TA amarillas · FAL faltas · — no publicado</p>'+extraButton('players','Actualizar jugadores');
 }
 const pct=n=>(n*100).toLocaleString('es-PE',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
 function analyze(e){
@@ -488,7 +541,7 @@ function analyze(e){
 function detail(){
  const e=current(),el=$('details'),pos=el.scrollTop;
  if(!e){el.innerHTML='<div class="rightEmpty">Elige un evento para ver su ficha.</div>';document.body.classList.remove('show-detail');return;}
- const labels={summary:'Resumen',odds:'Cuotas',props:'Props',analysis:'Análisis'};
+ const labels={summary:'Resumen',odds:'Cuotas',props:'Props',...(e.sport==='soccer'?{players:'Jugadores'}:{}),analysis:'Análisis'};
  let panel='';
  if(tab==='summary'){
   const figures=stats(e);
@@ -498,6 +551,7 @@ function detail(){
   panel+='<button class="analyzebtn" data-act="analyze" data-id="'+html(e.id)+'">'+ico('trend')+'Analizar '+(e.sport==='racing'?'carrera':'partido')+ico('chev')+'</button>';
  }else if(tab==='odds')panel=quotes(e,true);
  else if(tab==='props')panel=props(e);
+ else if(tab==='players')panel=players(e);
  else panel=analyze(e);
  el.innerHTML=hero(e)+'<nav aria-label="Secciones del evento" class="tabs">'+Object.entries(labels).map(([k,v])=>'<button data-act="tab" data-val="'+k+'" aria-pressed="'+(tab===k)+'">'+v+'</button>').join('')+'</nav><div class="panel">'+(stale(e)?'<div class="health">Lectura anterior. El marcador puede haber cambiado.</div>':feed.mode==='demo'?'<div class="health">Ejemplo · Datos ficticios</div>':'')+panel+'</div><div class="dsrc">'+infoSource(e)+'</div>';
  el.scrollTop=pos;
@@ -588,7 +642,8 @@ document.addEventListener('click',ev=>{
   case 'star':if(stars.has(id))stars.delete(id);else stars.add(id);try{localStorage.setItem('hexa:stars:v1',JSON.stringify([...stars]))}catch{}break;
   case 'filter':status=val;break;
   case 'sport':sport=val;status='all';if(sport==='all')fav=false;break;
-  case 'tab':tab=val;propExample=false;detail();$('details').scrollTop=0;return;
+  case 'tab':tab=val;propExample=false;detail();$('details').scrollTop=0;loadExtra();return;
+  case 'extra-load':loadExtra(true);return;
   case 'example':propExample=!propExample;detail();return;
   case 'open':case 'quotes':case 'analyze':openEvent(id,act==='open'?'summary':act==='quotes'?'odds':'analysis');return;
   case 'close':returnFromDetail();return;
@@ -597,6 +652,17 @@ document.addEventListener('click',ev=>{
  }
  render();
  if(act==='sport')$('sports').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+});
+window.addEventListener('hexa-extras-ready',()=>{detail();loadExtra();});
+window.addEventListener('hexa-extras-update',ev=>{
+ const d=ev.detail;
+ if (tab===d.kind&&active===d.id&&day===d.date)detail();
+});
+document.addEventListener('input',ev=>{
+ const f=ev.target;
+ if(!f.matches?.('[data-extra-search]'))return;
+ const term=clean(f.value);
+ for(const row of $('details').querySelectorAll('[data-extra-row]'))row.hidden=!row.dataset.extraPlayer.includes(term);
 });
 window.hexaSetFeed=next=>{
  if(!next||!Array.isArray(next.events))return false;
@@ -613,4 +679,5 @@ render();
 </script>
 <script src="/cartelera/feeds.js"></script>
 <script src="/cartelera/refresh.js"></script>
+<script type="module" src="/src/features/cartelera/extras.js"></script>
 </body></html>
