@@ -159,8 +159,10 @@ function LogoBlock({ collapsed, C, isLeague }) {
 function NavItem({ item, active, collapsed, onClick, C }) {
   const content = (
     <Box
-      component="button"
-      onClick={onClick}
+      component={item.href ? "a" : "button"}
+      href={item.href}
+      aria-label={item.href ? item.label : undefined}
+      onClick={item.href ? undefined : onClick}
       sx={{
         position:      'relative',
         display:       'flex',
@@ -182,6 +184,7 @@ function NavItem({ item, active, collapsed, onClick, C }) {
         letterSpacing: '0.02em',
         cursor:        'pointer',
         textAlign:     'left',
+        textDecoration:'none',
         justifyContent: collapsed ? 'center' : 'flex-start',
         transition:    'background 0.18s, color 0.18s, border-color 0.18s',
         boxShadow:     active && C.glowsEnabled ? 'inset 2px 0 12px rgba(34,240,255,0.18)' : 'none',
@@ -279,6 +282,7 @@ export default function Sidebar({
   const groups = useMemo(() => {
     const principal = [
       { key: 'pizarra',   tab: 'pizarra',   icon: ICONS.board,     label: L('Daily Board', 'Pizarra del día', lang) },
+      { key: 'cartelera', href: '/cartelera/', icon: ICONS.gameday, label: L('Scoreboard', 'Cartelera', lang) },
       { key: 'standings', tab: 'standings', icon: ICONS.standings, label: L('Standings', 'Posiciones', lang) },
       { key: 'semana',    tab: 'semana',    icon: ICONS.picks,     label: L('Picks of the week', 'Picks de la semana', lang) },
       { key: 'game',      tab: 'game',      icon: ICONS.game,      label: L('Single Game', 'Juego individual', lang) },

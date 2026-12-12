@@ -63,6 +63,8 @@ export default defineConfig({
         // hexa-mascot-*.png are excluded by the negative glob so they
         // don't bloat the SW precache; icon SVG is small and worth caching.
         globPatterns: ['**/*.{js,css,html,svg}', '**/!(icon-*|favicon-*|apple-touch-icon).png'],
+        // The standalone, precached scoreboard must not resolve to the React SPA.
+        navigateFallbackDenylist: [/^\/cartelera(?:\/|\?|$)/],
         runtimeCaching: [
           {
             // A cached response must never decide if a session can access the studio.
