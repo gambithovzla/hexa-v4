@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/cartelera/partido/:league(eng[.]1|esp[.]1|por[.]1|arg[.]1)/:event([0-9]{5,14})", "destination": "https://site.api.espn.com/apis/site/v2/sports/soccer/:league/summary?event=:event" },
     { "source": "/cartelera", "destination": "/cartelera/index.html" },
     { "source": "/cartelera/", "destination": "/cartelera/index.html" },
     { "source": "/terms", "destination": "/index.html" },

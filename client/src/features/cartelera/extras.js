@@ -1,3 +1,4 @@
+import { soccerIncidents } from './incidents.js';
 const SPORT = Object.freeze({ epl:'eng.1', laliga:'esp.1', por:'por.1', arg:'arg.1' });
 export const SOCCER_STAT_COLUMNS = [
   ['totalShots','Remates','REM'], ['shotsOnTarget','A puerta','AP'], ['totalGoals','Goles','G'],
@@ -42,19 +43,32 @@ export function normalizedProps(data) {
   });
 }
 
-async function fetchPlayers(eventId,signal) {
-  const [key, id]=String(eventId).split(':');
-  if(!Object.hasOwn(SPORT,key)||!/^\d{5,14}$/.test(id??''))return {status:'unsupported'};
+async function fetchSoccerSummary(eventId,signal,select) {
+  const [key,id,extra]=String(eventId).split(':');
+  if(extra!==undefined||!Object.hasOwn(SPORT,key)||!/^\d{5,14}$/.test(id??''))return {status:'unsupported'};
   const q=new URLSearchParams({event:id});
   const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+SPORT[key]+'/summary?'+q;
-  const r=await fetch(url,{signal,redirect:'error',credentials:'omit',cache:'no-store'});
-  if (!r.ok) return {status:r.status===404?'empty':'error'};
+  const options={signal,redirect:'error',credentials:'omit',cache:'no-store'};
+  const isJson=response=>response?.headers.get('content-type')?.includes('application/json');
+  // Deployments can read the public summary on their own origin when a browser
+  // or local network blocks cross-origin requests. Never send session headers.
+  let r;
+  if(import.meta.env?.PROD){
+    try{r=await fetch('/api/cartelera/partido/'+SPORT[key]+'/'+id,options);}catch{}
+  }
+  if(!r?.ok||!isJson(r))r=await fetch(url,options);
+  if (!r.ok||!isJson(r)) return {status:r.status===404?'empty':'error'};
   const data=await r.json();
   // Ignore data returned for a different fixture, even if the upstream answered 200.
   if (String(data?.header?.id ?? data?.header?.competitions?.[0]?.id)!==id) return {status:'error'};
-  const teams=rosterStats(data);
-  return {status:teams.length?'available':'empty',teams,source:'ESPN',observedAt:new Date().toISOString()};
+  return {...select(data),source:'ESPN',observedAt:new Date().toISOString()};
 }
+
+const fetchPlayers=(id,signal)=>fetchSoccerSummary(id,signal,data=>{
+  const teams=rosterStats(data);
+  return {status:teams.length?'available':'empty',teams};
+});
+const fetchIncidents=(id,signal)=>fetchSoccerSummary(id,signal,soccerIncidents);
 
 async function fetchProps(eventId,date,signal) {
   const session=localStorage.getItem('hexa_token');
@@ -83,7 +97,7 @@ async function fetchProps(eventId,date,signal) {
   return {status:known.includes(data.status)?data.status:'error'};
 }
 
-export function createExtrasReader({props=fetchProps,players=fetchPlayers,now=Date.now, notify=()=>{}}={}) {
+export function createExtrasReader({props=fetchProps,players=fetchPlayers,incidents=fetchIncidents,now=Date.now, notify=()=>{}}={}) {
   const cache=new Map();
   const keyFor=(kind,id,date)=>kind+'|'+id+'|'+date;
   const sizeLimit=80;
@@ -92,15 +106,18 @@ export function createExtrasReader({props=fetchProps,players=fetchPlayers,now=Da
     state(kind,id,date){return cache.get(keyFor(kind,id,date))?.data||{status:'idle'};},
     async load(kind,id,date,force=false) {
       const key=keyFor(kind,id,date), prev=cache.get(key);
-      if (prev?.data.status==='loading' || (!force&&prev?.expires>now())) return;
+      if (prev?.pending || (!force&&prev?.expires>now())) return;
       if (!prev && cache.size>=sizeLimit) cache.delete(cache.keys().next().value);
-      cache.set(key,{data:{status:'loading'},expires:0});notify(kind,id,date);
+      const retained=kind==='incidents'&&prev?.data?.observedAt?prev.data:null;
+      cache.set(key,{data:retained||{status:'loading'},expires:0,pending:true});
+      if(!retained)notify(kind,id,date);
       let data;
       try {
         const signal=AbortSignal.timeout(kind==='props'?22000:8500);
-        data=await (kind==='props'?props(id,date,signal):players(id,signal));
+        data=await (kind==='props'?props(id,date,signal):kind==='incidents'?incidents(id,signal):players(id,signal));
       } catch { data={status:'error'}; }
       if (!data?.status) data={status:'error'};
+      if (retained&&data.status==='error') data={...retained,stale:true};
       cache.set(key,{data,expires:now()+(kind==='props'?60000:30000)});
       notify(kind,id,date);
     },
