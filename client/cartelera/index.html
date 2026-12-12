@@ -310,6 +310,13 @@ main{padding:0 24px 34px}.head{display:flex;align-items:center;gap:16px;justify-
 .tabs{overflow-x:auto;scrollbar-width:thin}.tabs button{white-space:nowrap;flex:1 0 auto}
 .extra-search{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin:.75rem 0}.extra-search input{display:block;width:100%;padding:.45rem .6rem;border:1px solid var(--line);font:inherit;margin-top:.3rem;border-radius:4px;background:white;color:var(--navy)}
 .extra-overflow{overflow-x:auto}.extra-table{border-collapse:collapse;width:100%;font-size:.78rem;text-align:right}.extra-table th,.extra-table td{padding:.36rem;border-bottom:1px solid var(--line)}.extra-table th:first-child{text-align:left}.extra-table small{color:var(--muted);font-weight:400}
+.moments{margin:.2rem 0 1rem}.moments h3{margin-top:0}.moments-list{list-style:none;margin:.65rem 0 0;padding:0;border-top:1px solid var(--line)}
+.moment{display:grid;grid-template-columns:3.65rem 1.35rem minmax(0,1fr) auto;align-items:center;gap:.45rem;min-height:3.2rem;padding:.55rem .12rem;border-bottom:1px solid var(--line);color:var(--navy)}
+.moment-time{font:700 .88rem var(--mono),monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.moment-icon{display:grid;place-items:center;color:var(--navy);width:1.1rem;height:1.1rem}.moment-icon svg{width:100%;height:100%}
+.moment-card{display:block;width:.63rem;height:.9rem;border:1px solid currentColor;border-radius:2px;background:#f0bd32;color:#896515;transform:rotate(7deg)}.moment-card.red,.moment-card.second-yellow{background:#c83439;color:#8a2327}.moment-card.second-yellow{box-shadow:-3px -2px 0 #f0bd32}
+.moment-copy{min-width:0}.moment-copy strong,.moment-copy small{display:block;white-space:normal;overflow-wrap:anywhere}.moment-copy strong{font-size:.84rem;line-height:1.28}.moment-copy small,.moment-side{color:var(--muted);font-size:.7rem;line-height:1.3}.moment-side{text-align:right;max-width:6rem;overflow-wrap:anywhere}
+.moment-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .7rem;margin-top:.6rem}.moment-bottom p{margin:0}.moment-retry{padding:.23rem .1rem;background:none;border:0;color:var(--navy);font:inherit;font-size:.76rem;font-weight:700;text-decoration:underline;cursor:pointer}
+@media(max-width:370px){.moment{gap:.3rem;grid-template-columns:3.3rem 1rem minmax(0,1fr) auto}.moment-side{max-width:4.3rem}}
 </style>
 </head>
 <body>
@@ -488,8 +495,12 @@ function extraNotice(kind,status){
 }
 function loadExtra(force=false){
  const e=current();
- if(!e||feed.mode==='demo'||!['props','players'].includes(tab)||tab==='props'&&e.status==='final')return;
- window.hexaExtras?.load(tab,e.id,day,force);
+ if(!e||feed.mode==='demo'||tab==='props'&&e.status==='final')return;
+ if(tab==='summary'){
+  if(e.sport==='soccer'&&e.status!=='upcoming'&&(!small()||document.body.classList.contains('show-detail'))){
+   window.hexaExtras?.load('incidents',e.id,day,force);
+  }
+ }else if(['props','players'].includes(tab)) window.hexaExtras?.load(tab,e.id,day,force);
 }
 function renderPropRows(rows){
  return rows.map((p,i)=>(i?'<hr class="subrule">':'')+'<span class="player">'+html(p.player)+'</span><div class="pmarket">'+html(p.market)+'</div><p class="hint">'+html(p.provider)+
@@ -520,6 +531,31 @@ function players(e){
    cols.map(([key])=>'<td>'+html(p.values[key]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>').join('')+
  '<p class="hint">REM remates · AP a puerta · G goles · ASI asistencias · TA amarillas · FAL faltas · — no publicado</p>'+extraButton('players','Actualizar jugadores');
 }
+const incidentLabels={goal:'Gol',penalty:'Gol de penal', 'own-goal':'Gol en propia puerta',yellow:'Tarjeta amarilla','second-yellow':'Expulsión por doble amarilla',red:'Tarjeta roja'};
+function incidentIcon(kind){
+ const ball='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="m12 7 4.6 3.3-1.8 5.3H9.2l-1.8-5.3L12 7Z" fill="currentColor"/><path d="M12 3v4m8.6 2.4-4 1M18 19l-3.2-3.4M6 19l3.2-3.4M3.4 9.4l4 1" stroke="currentColor" stroke-width="1.4"/></svg>';
+ return '<span aria-hidden="true" class="moment-icon">'+(['goal','penalty','own-goal'].includes(kind)?ball:'<i class="moment-card '+html(kind)+'"></i>')+'</span>';
+}
+function incidents(e){
+ if(e.sport!=='soccer'||feed.mode==='demo')return '';
+ const data=extraState('incidents',e);
+ const header='<section class="moments" aria-label="Incidencias del partido"><h3>Incidencias del partido</h3>';
+ if(e.status==='upcoming')return header+'<p>Los goles y las tarjetas aparecerán cuando empiece el partido.</p></section>';
+ const retry='<button class="moment-retry" data-act="extra-load" data-val="incidents">Actualizar incidencias</button>';
+ const rows=(data.incidents??[]).map(n=>{
+  const label=incidentLabels[n.kind];if(!label)return '';
+  const side=n.team||(n.side==='home'?e.home:n.side==='away'?e.away:'');
+  const sub=n.assist?label+' · Asistencia: '+n.assist:label;
+  return '<li class="moment"><span class="moment-time">'+html(n.minute)+'</span>'+incidentIcon(n.kind)+'<span class="moment-copy"><strong>'+
+    html(n.player||label)+'</strong>'+((n.player||n.assist)?'<small>'+html(sub)+'</small>':'')+'</span><span class="moment-side">'+html(side)+'</span></li>';
+ }).join('');
+ const noRows=data.status==='no_incidents'?(e.status==='final'?'La fuente no registró goles ni tarjetas.':'Todavía no hay goles ni tarjetas registrados.'):
+  data.status==='loading'||data.status==='idle'?'Cargando goles y tarjetas…':
+  data.status==='empty'?'La fuente aún no publicó las incidencias de este partido.':'No se pudieron cargar las incidencias.';
+ return header+(rows?'<ol class="moments-list">'+rows+'</ol>':'<p role="status">'+noRows+'</p>')+
+  '<div class="moment-bottom">'+(data.observedAt?'<p class="hint">ESPN · '+(data.stale?'Última lectura: ':'Lectura: ')+html(stamp(data.observedAt))+' Lima</p>':'')+
+  (['idle','loading'].includes(data.status)?'':retry)+'</div></section>';
+}
 const pct=n=>(n*100).toLocaleString('es-PE',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
 function analyze(e){
  const prices=odds(e),summary=e.analysis||'',out=[];
@@ -544,8 +580,8 @@ function detail(){
  const labels={summary:'Resumen',odds:'Cuotas',props:'Props',...(e.sport==='soccer'?{players:'Jugadores'}:{}),analysis:'Análisis'};
  let panel='';
  if(tab==='summary'){
-  const figures=stats(e);
-  panel+=figures;
+  const moments=incidents(e),figures=stats(e);
+  panel+=moments+(moments&&figures?'<hr class="subrule">':'')+figures;
   if(e.status!=='final')panel+=(figures?'<hr class="subrule">':'')+quotes(e,false);
   else if(!figures)panel+='<p>'+html(e.analysis||'No hay estadísticas detalladas para este partido.')+'</p>';
   panel+='<button class="analyzebtn" data-act="analyze" data-id="'+html(e.id)+'">'+ico('trend')+'Analizar '+(e.sport==='racing'?'carrera':'partido')+ico('chev')+'</button>';
@@ -612,6 +648,7 @@ function render(){
  $('list').innerHTML=markup;
  $('note').innerHTML='Hora de Lima · 1 local, X empate, 2 visitante. '+(feed.mode==='demo'?'Ejemplos ficticios.':'Las cuotas corresponden a una lectura de referencia y pueden cambiar. Los datos dependen de la cobertura de cada fuente.');
  detail();
+ if(tab==='summary')loadExtra();
 }
 function closeDetail(){document.body.classList.remove('show-detail');$('details').scrollTop=0;render();}
 function openEvent(id,t){
@@ -656,7 +693,7 @@ document.addEventListener('click',ev=>{
 window.addEventListener('hexa-extras-ready',()=>{detail();loadExtra();});
 window.addEventListener('hexa-extras-update',ev=>{
  const d=ev.detail;
- if (tab===d.kind&&active===d.id&&day===d.date)detail();
+ if ((tab===d.kind||tab==='summary'&&d.kind==='incidents')&&active===d.id&&day===d.date)detail();
 });
 document.addEventListener('input',ev=>{
  const f=ev.target;
@@ -666,10 +703,14 @@ document.addEventListener('input',ev=>{
 });
 window.hexaSetFeed=next=>{
  if(!next||!Array.isArray(next.events))return false;
- feed=next;window.HEXA_FEED=next;
+ const previous=current();feed=next;window.HEXA_FEED=next;
  day=next.date||asDay(next.updatedAt)||day;
  if(!current()){active='';tab='summary';propExample=false;document.body.classList.remove('show-detail');}
- render();return true;
+ render();
+ const fresh=current();
+ if (tab==='summary' && fresh && previous?.id===fresh.id &&
+     previous.status==='live'&&fresh.status==='final') loadExtra(true);
+ return true;
 };
 $('searchbtn').innerHTML=$('sicon').innerHTML=ico('search');
 $('xsearch').innerHTML=ico('x');$('prev').innerHTML=ico('left');$('next').innerHTML=ico('right');

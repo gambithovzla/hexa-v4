@@ -34,3 +34,7 @@ npm run preview -- --host 127.0.0.1
 Abrir `/cartelera/`, comprobar que carga los recursos bajo `/cartelera/`, cambiar fecha o filtro y volver a HEXA Oracle. No se necesitan archivos `.env` para la cartelera.
 
 Pruebas de parsing, acceso inactivo, caché y control de cuota con datos sintéticos: ejecutar node --test server/services/__tests__/cartelera-props.test.js desde la raíz.
+
+## Incidencias de fútbol
+
+Resumen muestra goles, penales convertidos, goles en propia puerta y tarjetas publicados en el detalle del partido de ESPN. Se consulta al abrir el partido y durante la actualización de la jornada si la ficha sigue visible. No consume saldo de The Odds API ni requiere el interruptor de props. Si no hay datos del proveedor se indica; no se deduce un goleador a partir del marcador.
