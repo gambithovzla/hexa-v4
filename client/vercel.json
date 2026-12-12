@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/cartelera", "destination": "/cartelera/index.html" },
+    { "source": "/cartelera/", "destination": "/cartelera/index.html" },
     { "source": "/terms", "destination": "/index.html" },
     { "source": "/privacy", "destination": "/index.html" },
     { "source": "/admin/backtests", "destination": "/index.html" },
