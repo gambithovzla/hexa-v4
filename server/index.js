@@ -18,6 +18,7 @@ import authRouter, { bankrollRouter, seedAdminUser } from './auth.js';
 import { verifyToken, requireVerifiedEmail, requireAdmin } from './middleware/auth-middleware.js';
 import { runMigrations } from './migrate.js';
 import { createStudioScriptsRouter } from './routes/studio-scripts.js';
+import { createCarteleraRouter } from './routes/cartelera.js';
 import { getGameBoxscore, resolvePlayerProp } from './props-resolver.js';
 import { regradeBacktestProps } from './services/backtestRegrader.js';
 import pool from './db.js';
@@ -709,6 +710,7 @@ app.use(express.json({ limit: '1mb' }));
 // ── Auth routes ───────────────────────────────────────────────────────────────
 app.use('/api/auth',         authRouter);
 app.use('/api/studio-scripts', createStudioScriptsRouter({ pool, verifyToken }));
+app.use('/api/cartelera', createCarteleraRouter({ verifyToken, requireAdmin }));
 app.use('/api/bankroll',     bankrollRouter);
 app.use('/api/nowpayments',  nowpaymentsRouter);
 app.use('/api/picks',        picksRouter);
